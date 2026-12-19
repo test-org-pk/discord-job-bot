@@ -50,3 +50,19 @@ class Alerts(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Missing Discord secret', result.stderr)
+    def test_strict_eligibility(self):
+        row = dict(locations=['Toronto, ON','Remote','Radnor, PA','Remote in USA','London, UK'])
+        for status in ['Other',None,'Does Not Offer Sponsorship','U.S. Citizenship is Required']:
+            self.assertEqual(alerts.eligible([dict(row,sponsorship=status)]), [])
+        job = dict(row,sponsorship='Offers Sponsorship')
+        self.assertEqual(alerts.eligible([job]), [dict(job,locations=['Radnor, PA','Remote in USA'])])
+        self.assertEqual(alerts.eligible([dict(job,locations=['Vancouver, BC','Remote'])]), [])
+        self.assertTrue(alerts.eligible([dict(job,locations=['NYC'],sponsorship='Open to Sponsorship')]))
+    def test_routing(self):
+        from unittest.mock import patch
+        with patch.object(alerts, 'fetch', side_effect=lambda k:[dict(kind=k,id=k)]), patch.object(alerts,'check',side_effect=lambda path, jobs, send:send(jobs[0])), patch.object(alerts,'deliver') as send:
+            alerts.cycle('intern','grad')
+            self.assertEqual([c.args[0] for c in send.call_args_list],['intern','grad'])
+            send.reset_mock()
+            alerts.cycle('intern')
+            self.assertEqual([c.args[0] for c in send.call_args_list],['intern'])

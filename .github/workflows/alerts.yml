@@ -20,6 +20,7 @@ jobs:
         id: feeds
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_NEWGRAD: ${{ secrets.DISCORD_WEBHOOK_NEWGRAD }}
         run: python3 alerts.py --once
       - name: Save acknowledged job IDs even after a partial failure
         if: always() && steps.feeds.outcome != 'skipped'

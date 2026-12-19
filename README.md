@@ -1,10 +1,10 @@
 # Discord tech job alerts
 
-Python 3.11+, no packages needed. Run `python alerts.py` for a read-only preview. Sources: [internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [new grad](https://github.com/SimplifyJobs/New-Grad-Positions). All locations and categories in these curated feeds; not every employer. Feed updates may lag. Update FEEDS when internship seasons change.
+Python 3.11+, no packages needed. Run `python alerts.py` for a read-only preview. Sources: [internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [new grad](https://github.com/SimplifyJobs/New-Grad-Positions). Only recognized US locations and explicit Offers Sponsorship or Open to Sponsorship labels qualify. Unknowns and generic remote jobs are excluded. Sponsorship is based on feed metadata, not a guarantee. Feed updates may lag. Update FEEDS when internship seasons change.
 
 ## Hosted mode
 
-GitHub Actions runs `python3 alerts.py --once` at minutes 07, 22, 37 and 52 each hour, subject to scheduler delays. Configure DISCORD_WEBHOOK_URL in Actions secrets. Only public listing IDs are checkpointed on main. Do not run the local watcher alongside Actions. Forks should reset the two state files before first use.
+GitHub Actions runs `python3 alerts.py --once` at minutes 07, 22, 37 and 52 each hour, subject to scheduler delays. Configure DISCORD_WEBHOOK_URL for internships and DISCORD_WEBHOOK_NEWGRAD for new grads in Actions secrets. New-grad sends pause until configured. Only public listing IDs are checkpointed on main. Do not run the local watcher alongside Actions. Forks should reset the two state files before first use.
 
 ## Local alternative
 

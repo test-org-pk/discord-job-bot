@@ -2,3 +2,4 @@ webhook.txt
 *.seen.json
 *.tmp
 __pycache__/
+webhook*.txt
