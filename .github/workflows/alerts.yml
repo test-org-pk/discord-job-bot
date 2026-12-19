@@ -1,0 +1,35 @@
+name: Job alerts
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: discord-job-alerts
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Check both feeds
+        id: feeds
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python3 alerts.py --once
+      - name: Save acknowledged job IDs even after a partial failure
+        if: always() && steps.feeds.outcome != 'skipped'
+        run: |
+          shopt -s nullglob
+          files=(*.seen.json)
+          if (( ${#files[@]} == 0 )); then exit 1; fi
+          git add -f -- "${files[@]}"
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Checkpoint job alerts'
+          git push origin HEAD:main
