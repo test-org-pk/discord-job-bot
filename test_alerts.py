@@ -50,9 +50,9 @@ class Alerts(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Missing Discord secret', result.stderr)
-    def test_strict_eligibility(self):
+    def test_us_eligibility(self):
         row = dict(locations=['Toronto, ON','Remote','Radnor, PA','Remote in USA','London, UK'])
-        for status in ['Other',None,'Does Not Offer Sponsorship','U.S. Citizenship is Required']:
+        for status in ['No Sponsorship','Does Not Offer Sponsorship','U.S. Citizenship is Required']:
             self.assertEqual(alerts.eligible([dict(row,sponsorship=status)]), [])
         job = dict(row,sponsorship='Offers Sponsorship')
         self.assertEqual(alerts.eligible([job]), [dict(job,locations=['Radnor, PA','Remote in USA'])])
@@ -66,3 +66,10 @@ class Alerts(unittest.TestCase):
             send.reset_mock()
             alerts.cycle('intern')
             self.assertEqual([c.args[0] for c in send.call_args_list],['intern'])
+    def test_unspecified_sponsorship(self):
+        for fields in [{}, {'sponsorship':None}, {'sponsorship':'Other'}, {'sponsorship':'Unknown'}]:
+            job = dict(fields,locations=['NYC'],title='Engineer',company_name='Example',kind='Internship',url='https://example.org',category='Software',date_posted=1)
+            selected = alerts.eligible([job])
+            self.assertEqual(len(selected),1)
+            data = json.loads(alerts.request('https://discord.com/api/webhooks/123/test', selected[0]).data)
+            self.assertIn('Sponsorship not specified',data['embeds'][0]['description'])

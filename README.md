@@ -1,6 +1,6 @@
 # Discord tech job alerts
 
-Python 3.11+, no packages needed. Run `python alerts.py` for a read-only preview. Sources: [internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [new grad](https://github.com/SimplifyJobs/New-Grad-Positions). Only recognized US locations and explicit Offers Sponsorship or Open to Sponsorship labels qualify. Unknowns and generic remote jobs are excluded. Sponsorship is based on feed metadata, not a guarantee. Feed updates may lag. Update FEEDS when internship seasons change.
+Python 3.11+, no packages needed. Run `python alerts.py` for a read-only preview. Sources: [internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [new grad](https://github.com/SimplifyJobs/New-Grad-Positions). Include recognized US locations with positive or unspecified sponsorship. Exclude no-sponsorship, citizenship-required and generic remote listings. Sponsorship is based on feed metadata, not a guarantee. Feed updates may lag. Update FEEDS when internship seasons change.
 
 ## Hosted mode
 

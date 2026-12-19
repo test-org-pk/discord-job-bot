@@ -50,7 +50,10 @@ def us_location(value):
 def eligible(jobs):
     selected = []
     for job in jobs:
-        if str(job.get('sponsorship')).strip().casefold() not in {'offers sponsorship', 'open to sponsorship'}:
+        status = str(job.get('sponsorship') or '').strip().casefold()
+        if status in {'', 'other', 'unknown', 'unspecified', 'not specified'}:
+            job = dict(job, sponsorship='Sponsorship not specified')
+        elif status not in {'offers sponsorship', 'open to sponsorship'}:
             continue
         locations = [v for v in job.get('locations') or [] if us_location(v)]
         if locations:
